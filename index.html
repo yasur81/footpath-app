@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'">
+<meta name="theme-color" content="#1f5130">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Footpath Problems</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1 id="title">Footpath Problems</h1></header>
+
+<main id="list-view">
+  <button id="new" class="primary">＋ New problem</button>
+  <p id="empty">No problems recorded. Tap <b>New problem</b> while you are standing at one.</p>
+  <ul id="list"></ul>
+  <button id="to-export" hidden>Export and email…</button>
+</main>
+
+<main id="edit-view" hidden>
+  <section>
+    <h2>Location</h2>
+    <p id="gridref" class="gridref"></p>
+    <p id="locdetail" class="muted" role="status"></p>
+    <div class="row">
+      <button id="stop-gps" hidden>Use this reading</button>
+      <button id="relocate">Take location again</button>
+    </div>
+  </section>
+  <section>
+    <label for="desc"><h2>Description</h2></label>
+    <textarea id="desc" rows="5" placeholder="e.g. Broken stile; fallen tree blocking the path"></textarea>
+  </section>
+  <section>
+    <h2>Photos</h2>
+    <div id="photos"></div>
+    <div class="row">
+      <label class="button">📷 Take photo<input id="camera" type="file" accept="image/*" capture="environment"></label>
+      <label class="button">Choose existing<input id="library" type="file" accept="image/*" multiple></label>
+    </div>
+    <p id="photo-status" class="muted" role="status"></p>
+  </section>
+  <button id="done" class="primary">Done</button>
+  <button id="delete" class="danger">Delete this problem</button>
+  <p class="muted centre">Changes are saved as you make them.</p>
+</main>
+
+<main id="export-view" hidden>
+  <section>
+    <h2>1. Choose problems</h2>
+    <ul id="choose"></ul>
+    <p id="size" class="muted" role="status"></p>
+  </section>
+  <section>
+    <label for="email"><h2>2. Send to</h2></label>
+    <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.org">
+  </section>
+  <section id="share-way">
+    <h2>3. Email the zip</h2>
+    <p>Copy the address, tap <b>Share zip</b>, choose <b>Mail</b>, then paste the address into <b>To</b>.</p>
+    <button id="copy">Copy address</button>
+    <button id="share" class="primary" disabled>Share zip</button>
+    <button id="manual" class="link">Mail not offered? Attach it yourself</button>
+  </section>
+  <section id="manual-way" hidden>
+    <h2>3. Email the zip</h2>
+    <p>This phone's browser cannot attach a zip to an email for you, so there are two taps and one attachment.</p>
+    <button id="save" class="primary" disabled>a) Save zip to this phone</button>
+    <button id="draft">b) Open email draft</button>
+    <p>c) In the draft, tap the paperclip and attach <b id="fname"></b> from <b>Downloads</b>, then send.</p>
+  </section>
+  <section id="after" hidden>
+    <h2>4. After the email has gone</h2>
+    <p>The app cannot tell whether an email was sent. Check your Sent folder before deleting.</p>
+    <button id="purge" class="danger"></button>
+  </section>
+  <button id="back">Back to list</button>
+</main>
+
+<script src="geo.js"></script>
+<script src="zip.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
