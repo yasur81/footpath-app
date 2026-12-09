@@ -29,3 +29,5 @@ ul{list-style:none;margin:12px 0;padding:0}
 #photos{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 #photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
 #photos button{min-height:44px;margin-top:4px}
+#manual-ref{flex:1;min-width:0;font:inherit;font-family:ui-monospace,Menlo,monospace;padding:10px;border:1px solid #7d877f;border-radius:8px;margin-top:8px;text-transform:uppercase}
+.inline{width:90px;flex:none}

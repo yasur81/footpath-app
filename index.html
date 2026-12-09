@@ -29,7 +29,12 @@
     <p id="locdetail" class="muted" role="status"></p>
     <div class="row">
       <button id="stop-gps" hidden>Use this reading</button>
-      <button id="relocate">Take location again</button>
+      <button id="relocate">Use my current location</button>
+    </div>
+    <label for="manual-ref" class="muted">Or type a grid reference (e.g. SU 12345 67890, or 6, 8 or 10 figures)</label>
+    <div class="row">
+      <input id="manual-ref" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="SU 12345 67890">
+      <button id="set-ref" class="inline">Set</button>
     </div>
   </section>
   <section>
@@ -39,10 +44,7 @@
   <section>
     <h2>Photos</h2>
     <div id="photos"></div>
-    <div class="row">
-      <label class="button">📷 Take photo<input id="camera" type="file" accept="image/*" capture="environment"></label>
-      <label class="button">Choose existing<input id="library" type="file" accept="image/*" multiple></label>
-    </div>
+    <label class="button">📷 Take or choose photo<input id="photo-input" type="file" accept="image/*" multiple></label>
     <p id="photo-status" class="muted" role="status"></p>
   </section>
   <button id="done" class="primary">Done</button>

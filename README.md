@@ -25,6 +25,7 @@ By default the grid conversion is typically within about 5 m. For Ordnance Surve
 OSTN15 transformation, download the "OSTN15 NTv2" files from the Ordnance Survey website and put
 `OSTN15_NTv2_OSGBtoETRS.gsb` (that exact name) next to index.html. Then change VERSION in sw.js
 and open the app twice with a signal. Location details will then show "OSTN15".
+If you record a problem away from the spot, type its grid reference under Location instead.
 Phone GPS error (often 3-10 m, worse under trees) still applies.
 
 ## Notes

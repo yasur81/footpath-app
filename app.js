@@ -73,7 +73,9 @@ async function showList() {
 function showLocation(note) {
   const L = current.location;
   $('gridref').textContent = L ? (L.ref || 'Outside grid') : '— — —';
-  const detail = L ? `Accurate to about ±${Math.round(L.accuracy)} m. E ${L.easting ?? '–'}, N ${L.northing ?? '–'}. ${L.method || ''}` : '';
+  const detail = !L ? '' : L.manual
+    ? `Typed in by hand (square of ${L.precision} m). E ${L.easting}, N ${L.northing}.`
+    : `Accurate to about ±${Math.round(L.accuracy)} m. E ${L.easting ?? '–'}, N ${L.northing ?? '–'}. ${L.method || ''}`;
   $('locdetail').textContent = [note, detail].filter(Boolean).join(' ');
 }
 function stopGPS(note) {
@@ -113,6 +115,7 @@ function startGPS() {
 function edit(p, isNew) {
   stopGPS(); current = p;
   $('desc').value = p.description;
+  $('manual-ref').value = '';
   $('photo-status').textContent = '';
   show('edit-view', isNew ? 'New problem' : 'Edit problem');
   showLocation();
@@ -168,7 +171,7 @@ const csvCell = v => {
 };
 async function buildZip(problems) {
   const files = [];
-  const rows = [['Folder', 'Recorded', 'Grid reference', 'Easting', 'Northing', 'Latitude', 'Longitude', 'Accuracy (m)', 'Photos', 'Description']];
+  const rows = [['Folder', 'Recorded', 'Grid reference', 'Easting', 'Northing', 'GPS accuracy (m)', 'Photos', 'Description']];
   for (const [i, p] of problems.entries()) {
     const L = p.location || {}, d = new Date(p.created), two = n => String(n).padStart(2, '0');
     const folder = [String(i + 1).padStart(3, '0'), `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`, (L.ref || 'no-grid-ref').replace(/ /g, '')].join('_');
@@ -176,8 +179,7 @@ async function buildZip(problems) {
       `Recorded: ${when(p.created)}`,
       `Grid reference: ${L.ref || 'not recorded'}`,
       `Easting, Northing: ${L.easting ?? '-'}, ${L.northing ?? '-'}`,
-      `Latitude, Longitude (WGS84): ${L.lat?.toFixed(6) ?? '-'}, ${L.lon?.toFixed(6) ?? '-'}`,
-      `GPS accuracy: ${L.accuracy ? '±' + Math.round(L.accuracy) + ' m' : '-'}`,
+            `Location source: ${L.manual ? 'typed in by hand (' + L.precision + ' m square)' : L.accuracy ? 'GPS, ±' + Math.round(L.accuracy) + ' m' : '-'}`,
       `Grid conversion: ${L.method || '-'}`,
       '', 'Description:', p.description || '(none)', ''
     ].join('\r\n');
@@ -186,7 +188,7 @@ async function buildZip(problems) {
       const ph = await get('photos', id);
       files.push({ name: `${folder}/photo-${j + 1}.jpg`, data: new Uint8Array(ph.data), date: d });
     }
-    rows.push([folder, when(p.created), L.ref, L.easting, L.northing, L.lat?.toFixed(6), L.lon?.toFixed(6), L.accuracy ? Math.round(L.accuracy) : '', p.photos.length, p.description]);
+    rows.push([folder, when(p.created), L.ref, L.easting, L.northing, L.accuracy ? Math.round(L.accuracy) : '', p.photos.length, p.description]);
   }
   files.push({ name: 'problems.csv', data: '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n' });
   const now = new Date(), two = n => String(n).padStart(2, '0');
@@ -281,8 +283,17 @@ $('new').onclick = async () => {
 $('desc').oninput = () => { current.description = $('desc').value; save(current); };
 $('relocate').onclick = () => { if (!current.location || confirm('Replace the saved location with where you are now?')) startGPS(); };
 $('stop-gps').onclick = () => stopGPS('Location fixed.');
-$('camera').onchange = e => addPhotos(e.target);
-$('library').onchange = e => addPhotos(e.target);
+$('photo-input').onchange = e => addPhotos(e.target);
+$('set-ref').onclick = () => {
+  const r = Geo.parseRef($('manual-ref').value);
+  if (!r) return showLocation('That is not a valid grid reference. Use two letters then an even number of digits, e.g. SU 12345 67890.');
+  stopGPS();
+  current.location = { manual: true, ref: r.ref, easting: r.easting, northing: r.northing, precision: r.precision, method: 'Entered manually', time: Date.now() };
+  save(current);
+  $('manual-ref').value = '';
+  showLocation('Grid reference set.');
+};
+$('manual-ref').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('set-ref').click(); } };
 $('done').onclick = showList;
 $('delete').onclick = async () => {
   if (!confirm('Delete this problem and its photos?')) return;

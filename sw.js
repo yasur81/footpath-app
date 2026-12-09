@@ -1,5 +1,5 @@
 // Keeps the app working with no signal. Change VERSION after editing any file.
-const VERSION = 'footpath-v1';
+const VERSION = 'footpath-v2';
 const FILES = ['./', 'index.html', 'style.css', 'geo.js', 'zip.js', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const OPTIONAL = 'OSTN15_NTv2_OSGBtoETRS.gsb';
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(async c => {

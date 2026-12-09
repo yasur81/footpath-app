@@ -107,6 +107,34 @@
     return ref ? { ref, easting: Math.round(e), northing: Math.round(n), method } : null;
   }
 
-  const api = { toBNG, project, gridRef, parseNTv2 };
+  // Parse a typed grid reference. Accepts "SU 12345 67890", "SU1234567890", "SU123678" (even digit
+  // counts of 2-10), or numeric "451234 207890". Returns the south-west corner of the square, or null.
+  function parseRef(text) {
+    const s = String(text).trim().toUpperCase();
+    let m = s.match(/^([A-HJ-Z])\s*([A-HJ-Z])\s*((?:\d\s*){2,10})$/);
+    if (m) {
+      const digits = m[3].replace(/\s+/g, '');
+      const parts = m[3].trim().split(/\s+/);
+      if (digits.length % 2) return null;
+      if (parts.length === 2 && parts[0].length !== parts[1].length) return null;
+      const k = digits.length / 2, scale = 10 ** (5 - k);
+      const idx = ch => { const i = ch.charCodeAt(0) - 65; return i > 8 ? i - 1 : i; };
+      const a = idx(m[1]), b = idx(m[2]);
+      const e100 = ((a - 2) % 5 + 5) % 5 * 5 + b % 5;
+      const n100 = 19 - Math.floor(a / 5) * 5 - Math.floor(b / 5);
+      const e = e100 * 100000 + Number(digits.slice(0, k)) * scale;
+      const n = n100 * 100000 + Number(digits.slice(k)) * scale;
+      if (e < 0 || e >= 700000 || n < 0 || n >= 1300000) return null;
+      return { easting: e, northing: n, precision: scale, ref: gridRef(e, n) };
+    }
+    m = s.match(/^(\d{6})\s*[, ]\s*(\d{6,7})$/);
+    if (m) {
+      const e = Number(m[1]), n = Number(m[2]), ref = gridRef(e, n);
+      return ref ? { easting: e, northing: n, precision: 1, ref } : null;
+    }
+    return null;
+  }
+
+  const api = { toBNG, project, gridRef, parseNTv2, parseRef };
   if (typeof module !== 'undefined') module.exports = api; else root.Geo = api;
 })(this);
